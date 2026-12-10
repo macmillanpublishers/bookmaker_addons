@@ -138,13 +138,6 @@ def getFinalISBNs(config_hash, htmlfile, filename, isbn_stylename, logkey='')
   querystatus = ''
   looseisbn = ''
 
-  # if we already have a printid or productid in config.json, use that for pisbn
-  if config_hash.has_key?('printid') && config_hash['printid'] != 'TK'
-    pisbn = config_hash['printid']
-  end  
-  if config_hash.has_key?('ebookid') && (config_hash['ebookid'] != 'TK' && !config_hash['ebookid'].empty?)
-    eisbn = config_hash['ebookid']  
-  end  
   # else scan document & perform lookup
   if pisbn == "" || eisbn == ""
     looseisbn = findAnyISBN(htmlfile, isbn_stylename, 'find_any_ISBN')
@@ -163,6 +156,15 @@ def getFinalISBNs(config_hash, htmlfile, filename, isbn_stylename, logkey='')
       logstring = "no styled isbns found in document"
     end  
   end
+
+  # if we already have a printid or productid in config.json, override & use that for pisbn
+  if config_hash.has_key?('printid') && config_hash['printid'] != 'TK'
+    pisbn = config_hash['printid']
+  end  
+  # ditto eisbn
+  if config_hash.has_key?('ebookid') && (config_hash['ebookid'] != 'TK' && !config_hash['ebookid'].empty?)
+    eisbn = config_hash['ebookid']  
+  end  
 
   # we need something for eisbn for lookups/naming in epubmaker, and we encounterd an old reprint where no ebook product existed. 
   if eisbn == ''
